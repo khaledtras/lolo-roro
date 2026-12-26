@@ -21,6 +21,7 @@
     batSignalOn: true,
     radioPlaying: false,
     sittingBalcony: false,
+    activityPose: null, // null | 'balcony' | 'sofa' | 'cinema' | 'bed'
     sitTimer: 0,
     modalOpen: true,
     celebratedAll: discovered.size === WATCHLIST_MEMORIES.length,
@@ -145,6 +146,16 @@
 
   const particles = [];
   const activeTreats = []; // Thrown fish treats / yarn toys for Taco & Cinema!
+  const snowballs = []; // Flying pixel snowballs in the Winter Balcony!
+  const soccer = {
+    x: 39.5 * TILE,
+    y: 25 * TILE,
+    vx: 0,
+    vy: 0,
+    scoreKhaled: 0,
+    scoreReem: 0,
+    goalCooldown: 0
+  };
   const cam = { x: him.x, y: him.y };
   const keys = new Set();
 
@@ -337,11 +348,43 @@
     }
 
     if (prop.action === 'sit_balcony') {
-      if (state.sittingBalcony) {
-        standUpFromBalcony(true);
+      if (state.activityPose === 'balcony') standUpFromPose(true);
+      else enterPose('balcony', true);
+      return;
+    }
+
+    if (prop.action === 'sit_sofa') {
+      if (state.activityPose === 'sofa') standUpFromPose(true);
+      else enterPose('sofa', true);
+      return;
+    }
+
+    if (prop.action === 'sit_cinema') {
+      if (state.activityPose === 'cinema') standUpFromPose(true);
+      else enterPose('cinema', true);
+      return;
+    }
+
+    if (prop.action === 'sit_bed') {
+      if (state.activityPose === 'bed') standUpFromPose(true);
+      else enterPose('bed', true);
+      return;
+    }
+
+    if (prop.action === 'make_coffee') {
+      const next = !him.holdingDrink;
+      him.holdingDrink = next;
+      reem.holdingDrink = next;
+      cozyAudio.playChime();
+      spawnParticles(target.x, target.y, 'star', 7);
+      if (next) {
+        say(him, 'قهوتي جاهزة! ☕💙', 3.4);
+        say(reem, 'والكاكاو السخن بتاعي! ☕🩷', 3.4);
+        showToast('☕ بقيتوا ماسكين مج القهوة والكاكاو السخن وإنتوا بتتمشوا!');
       } else {
-        sitOnBalcony(true);
+        showToast('☕ خلصتوا القهوة والكاكاو — بالهنا والشفا ♥');
       }
+      cozyMP.send({ type: 'drink_toggle', on: next });
       return;
     }
 
@@ -380,62 +423,121 @@
     }
   }
 
-  function sitOnBalcony(broadcast = false) {
-    state.sittingBalcony = true;
+  function enterPose(pose, broadcast = false) {
+    state.activityPose = pose;
+    state.sittingBalcony = (pose === 'balcony');
     state.sitTimer = 0;
     state.clickTarget = null;
     state.clickInteract = null;
-    // Place Khaled in left balcony chair & Reem in right balcony chair!
-    him.x = 19.7 * TILE;
-    him.y = 3.05 * TILE;
-    him.dir = 'down';
-    him.moving = false;
-    reem.x = 22.3 * TILE;
-    reem.y = 3.05 * TILE;
-    reem.dir = 'down';
-    reem.moving = false;
     cozyAudio.playHug();
-    say(him, 'أحلى كوباية يانسون معاكي في البلكونة يا ريم 🍵♥', 4.5);
-    say(reem, 'والجو يجنن! تاكو وسينما جايين يقعدوا على حجرنا 🐾🩷', 4.5);
-    spawnParticles(21 * TILE, 2.8 * TILE, 'heart', 10);
-    showToast('🍵 قاعدين في البلكونة بتشربوا يانسون — اتحركوا عشان تقوموا!');
-    if (broadcast) cozyMP.send({ type: 'sit_balcony' });
 
-    // Call Taco & Cinema to come jump onto their laps!
     const taco = npcs.find(n => n.id === 'taco');
     const cinema = npcs.find(n => n.id === 'cinema');
-    if (taco) {
-      taco.sleeping = false;
-      taco.waitTimer = 0;
-      taco.target = { x: him.x, y: him.y + 4 };
-      taco.onLap = false;
-      say(taco, 'مياو! جاي أقعد على حجر خالد 🐾', 3);
+
+    if (pose === 'balcony') {
+      him.x = 19.7 * TILE; him.y = 3.05 * TILE; him.dir = 'down';
+      reem.x = 22.3 * TILE; reem.y = 3.05 * TILE; reem.dir = 'down';
+      say(him, 'أحلى كوباية يانسون معاكي في البلكونة يا ريم 🍵♥', 4.5);
+      say(reem, 'والجو يجنن! تاكو وسينما جايين يقعدوا على حجرنا 🐾🩷', 4.5);
+      spawnParticles(21 * TILE, 2.8 * TILE, 'heart', 10);
+      showToast('🍵 قاعدين في البلكونة بتشربوا يانسون — اتحركوا عشان تقوموا!');
+    } else if (pose === 'sofa') {
+      him.x = 19.6 * TILE; him.y = 11.0 * TILE; him.dir = 'down';
+      reem.x = 20.6 * TILE; reem.y = 11.0 * TILE; reem.dir = 'down';
+      say(him, 'نفس قعدة صورتنا بالبطانية الدافية ♥🛋️', 4.5);
+      say(reem, 'أدفى حضن جنب الدفاية يا خالد 🩷🔥', 4.5);
+      spawnParticles(20 * TILE, 10.6 * TILE, 'heart', 12);
+      showToast('🛋️ قاعدين سوا على كنبة صورتكم — تاكو وسينما جايين جنبكم!');
+    } else if (pose === 'cinema') {
+      him.x = 23.3 * TILE; him.y = 24.0 * TILE; him.dir = 'up';
+      reem.x = 24.7 * TILE; reem.y = 24.0 * TILE; reem.dir = 'up';
+      say(him, 'الفيلم بدأ! هات شوية بوب كورن 🍿🎬', 4.2);
+      say(reem, 'أحلى سهرة سينما معاك يا خالد 🩷🍿', 4.2);
+      spawnParticles(24 * TILE, 23.5 * TILE, 'star', 10);
+      showToast('🎬 قاعدين في السينما بتتفرجوا على Batman TAS وتاكلوا بوب كورن!');
+    } else if (pose === 'bed') {
+      him.x = 7.1 * TILE; him.y = 10.5 * TILE; him.dir = 'down';
+      reem.x = 8.9 * TILE; reem.y = 10.5 * TILE; reem.dir = 'down';
+      say(him, 'تصبح على خير يا أحلى ريم 🦇💤', 4.2);
+      say(reem, 'وإنت من أهله يا خالد 🎀💤', 4.2);
+      spawnParticles(8 * TILE, 10 * TILE, 'heart', 10);
+      showToast('🛏️ نايمين سوا في سرير باتمان × هيلو كيتي — اتحركوا عشان تصحوا!');
     }
-    if (cinema) {
-      cinema.sleeping = false;
-      cinema.waitTimer = 0;
-      cinema.target = { x: reem.x, y: reem.y + 4 };
-      cinema.onLap = false;
-      say(cinema, 'مياو~ جاية أقعد على حجر ريم 🩷', 3);
+
+    him.moving = false;
+    reem.moving = false;
+    if (broadcast) cozyMP.send({ type: 'pose', pose });
+
+    // Call Taco & Cinema over for Balcony, Sofa, and Cinema!
+    if (pose === 'balcony' || pose === 'sofa' || pose === 'cinema') {
+      if (taco) {
+        taco.sleeping = false; taco.waitTimer = 0; taco.onLap = false;
+        say(taco, 'مياو! جاي أقعد مع خالد 🐾', 3);
+      }
+      if (cinema) {
+        cinema.sleeping = false; cinema.waitTimer = 0; cinema.onLap = false;
+        say(cinema, 'مياو~ جاية أقعد مع ريم 🩷', 3);
+      }
     }
   }
 
-  function standUpFromBalcony(broadcast = false) {
-    if (!state.sittingBalcony) return;
+  function standUpFromPose(broadcast = false) {
+    if (!state.activityPose) return;
+    const prev = state.activityPose;
+    state.activityPose = null;
     state.sittingBalcony = false;
-    him.x = 20.2 * TILE;
-    him.y = 4.6 * TILE;
-    reem.x = 21.8 * TILE;
-    reem.y = 4.6 * TILE;
+
+    if (prev === 'balcony') {
+      him.x = 20.2 * TILE; him.y = 4.6 * TILE;
+      reem.x = 21.8 * TILE; reem.y = 4.6 * TILE;
+    } else if (prev === 'sofa') {
+      him.x = 19.2 * TILE; him.y = 12.6 * TILE;
+      reem.x = 20.8 * TILE; reem.y = 12.6 * TILE;
+    } else if (prev === 'cinema') {
+      him.x = 23.2 * TILE; him.y = 25.8 * TILE;
+      reem.x = 24.8 * TILE; reem.y = 25.8 * TILE;
+    } else if (prev === 'bed') {
+      him.x = 7.2 * TILE; him.y = 12.6 * TILE;
+      reem.x = 8.8 * TILE; reem.y = 12.6 * TILE;
+    }
+
     npcs.forEach(n => {
       if (n.onLap) {
         n.onLap = false;
         n.sleeping = false;
-        n.y = 4.9 * TILE;
+        n.y += 18;
         n.waitTimer = 1.5;
       }
     });
-    if (broadcast) cozyMP.send({ type: 'stand_balcony' });
+    if (broadcast) cozyMP.send({ type: 'pose', pose: null });
+  }
+
+  function sitOnBalcony(broadcast = false) { enterPose('balcony', broadcast); }
+  function standUpFromBalcony(broadcast = false) { standUpFromPose(broadcast); }
+
+  function throwSnowball(broadcast = true) {
+    const me = (cozyMP.connected && cozyMP.role === 'guest') ? reem : (state.activePlayer === 'him' ? him : reem);
+    const other = me === him ? reem : him;
+    if (me.y > 7.5 * TILE) {
+      showToast('❄️ اطلعوا البلكونة الشتوية فوق عشان تلعبوا بكرات التلج!');
+      return;
+    }
+    let dx = other.x - me.x;
+    let dy = other.y - me.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 10) {
+      dx = me.dir === 'left' ? -1 : me.dir === 'right' ? 1 : 0;
+      dy = me.dir === 'up' ? -1 : me.dir === 'down' ? 1 : 0;
+    }
+    const len = Math.hypot(dx, dy) || 1;
+    const speed = 155;
+    snowballs.push({
+      x: me.x, y: me.y - 6,
+      vx: (dx / len) * speed, vy: (dy / len) * speed,
+      owner: me.id, life: 1.5
+    });
+    cozyAudio.playStep();
+    if (broadcast) cozyMP.send({ type: 'snowball', x: me.x, y: me.y - 6, vx: (dx / len) * speed, vy: (dy / len) * speed, owner: me.id });
   }
 
   function doHug(broadcast = true) {
@@ -637,6 +739,8 @@
     } else if (key === 'p') {
       cozyAudio.playChime();
       openModal('photoModal');
+    } else if (key === 't') {
+      throwSnowball(true);
     }
   });
 
@@ -670,7 +774,9 @@
     const target = findNearestTarget(active, 28) || findNearestTarget(active === him ? reem : him, 28);
     if (target) triggerInteract(target);
   });
-  document.getElementById('mobHug').addEventListener('click', doHug);
+  document.getElementById('mobHug').addEventListener('click', () => doHug(true));
+  const mobSnowBtn = document.getElementById('mobSnow');
+  mobSnowBtn.addEventListener('click', () => throwSnowball(true));
 
   // Mouse Click-to-Walk / Click-to-Interact
   canvas.addEventListener('click', (e) => {
@@ -714,9 +820,8 @@
       }
     }
 
-    if (state.sittingBalcony) {
-      // Clicking floor while sitting stands them up gently
-      standUpFromBalcony();
+    if (state.activityPose) {
+      standUpFromPose(true);
       return;
     }
 
@@ -793,6 +898,18 @@
       spawnParticles(sender.x, sender.y, 'heart', 4);
     } else if (data.type === 'hug') {
       doHug(false);
+    } else if (data.type === 'pose') {
+      if (data.pose) enterPose(data.pose, false);
+      else standUpFromPose(false);
+    } else if (data.type === 'drink_toggle') {
+      him.holdingDrink = data.on;
+      reem.holdingDrink = data.on;
+    } else if (data.type === 'snowball') {
+      snowballs.push({ x: data.x, y: data.y, vx: data.vx, vy: data.vy, owner: data.owner, life: 1.5 });
+    } else if (data.type === 'soccer') {
+      soccer.x = data.x; soccer.y = data.y;
+      soccer.vx = data.vx; soccer.vy = data.vy;
+      soccer.scoreKhaled = data.sk; soccer.scoreReem = data.sr;
     } else if (data.type === 'sit_balcony') {
       sitOnBalcony(false);
     } else if (data.type === 'stand_balcony') {
@@ -922,10 +1039,10 @@
         continue;
       }
 
-      // Special: Taco & Cinema come sit & purr on Khaled & Reem's laps on the balcony!
-      if (state.sittingBalcony && npc.isCat) {
+      // Special: Taco & Cinema come sit & purr with Khaled & Reem on Balcony, Sofa, or Cinema!
+      if ((state.activityPose === 'balcony' || state.activityPose === 'sofa' || state.activityPose === 'cinema') && npc.isCat) {
         const owner = npc.id === 'taco' ? him : reem;
-        const lapX = owner.x;
+        const lapX = state.activityPose === 'sofa' ? (npc.id === 'taco' ? him.x - 13 : reem.x + 13) : owner.x;
         const lapY = owner.y + 4;
         if (npc.onLap) {
           npc.x = lapX;
@@ -1018,15 +1135,17 @@
       let p2y = (keys.has('arrowdown') ? 1 : 0) - (keys.has('arrowup') ? 1 : 0);
 
       if (p1x !== 0 || p1y !== 0 || p2x !== 0 || p2y !== 0) {
-        if (state.sittingBalcony) standUpFromBalcony();
+        if (state.activityPose) standUpFromPose(true);
         state.clickTarget = null;
         state.clickInteract = null;
       }
 
-      if (state.sittingBalcony) {
+      if (state.activityPose) {
         state.sitTimer += dt;
-        if (Math.random() < dt * 0.35) {
-          spawnParticles(21 * TILE, 2.7 * TILE, 'heart', 1);
+        if (Math.random() < dt * 0.45) {
+          const px = (him.x + reem.x) / 2;
+          const py = him.y - 6;
+          spawnParticles(px, py, state.activityPose === 'cinema' ? 'star' : 'heart', 1);
         }
       } else if (cozyMP.connected) {
         // Online Co-op Mode: each player controls their own character with WASD, Arrows, D-pad, or Tap!
@@ -1141,6 +1260,77 @@
     if (!(cozyMP.connected && cozyMP.role === 'guest')) {
       updateNPCs(dt);
     }
+
+    // Update Live In-World Soccer Mini-Game (Matchday Pitch x: 35..44, y: 22..28)!
+    if (soccer.goalCooldown > 0) soccer.goalCooldown -= dt;
+    [him, reem].forEach(pl => {
+      const dx = soccer.x - pl.x;
+      const dy = soccer.y - pl.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 11 && d > 0.1 && soccer.goalCooldown <= 0) {
+        soccer.vx = (dx / d) * 115;
+        soccer.vy = (dy / d) * 115;
+        cozyAudio.playStep();
+        if (cozyMP.connected) {
+          cozyMP.send({ type: 'soccer', x: soccer.x, y: soccer.y, vx: soccer.vx, vy: soccer.vy, sk: soccer.scoreKhaled, sr: soccer.scoreReem });
+        }
+      }
+    });
+    soccer.x += soccer.vx * dt;
+    soccer.y += soccer.vy * dt;
+    soccer.vx *= Math.pow(0.18, dt);
+    soccer.vy *= Math.pow(0.18, dt);
+    const pitchL = 35.3 * TILE, pitchR = 43.7 * TILE, pitchT = 22.3 * TILE, pitchB = 27.7 * TILE;
+    if (soccer.y < pitchT) { soccer.y = pitchT; soccer.vy = Math.abs(soccer.vy) * 0.7; }
+    if (soccer.y > pitchB) { soccer.y = pitchB; soccer.vy = -Math.abs(soccer.vy) * 0.7; }
+    const inGoalY = soccer.y > 24.1 * TILE && soccer.y < 25.9 * TILE;
+    if (soccer.x < pitchL) {
+      if (inGoalY && soccer.goalCooldown <= 0) {
+        soccer.scoreReem++;
+        soccer.goalCooldown = 1.6;
+        soccer.x = 39.5 * TILE; soccer.y = 25 * TILE; soccer.vx = 0; soccer.vy = 0;
+        cozyAudio.playHug();
+        spawnParticles(pitchL + 8, 25 * TILE, 'heart', 14);
+        showToast(`⚽ جوووول لريم!! النتيجة: خالد ${soccer.scoreKhaled} - ${soccer.scoreReem} ريم 🩷`);
+        cozyMP.send({ type: 'soccer', x: soccer.x, y: soccer.y, vx: 0, vy: 0, sk: soccer.scoreKhaled, sr: soccer.scoreReem });
+      } else {
+        soccer.x = pitchL; soccer.vx = Math.abs(soccer.vx) * 0.7;
+      }
+    }
+    if (soccer.x > pitchR) {
+      if (inGoalY && soccer.goalCooldown <= 0) {
+        soccer.scoreKhaled++;
+        soccer.goalCooldown = 1.6;
+        soccer.x = 39.5 * TILE; soccer.y = 25 * TILE; soccer.vx = 0; soccer.vy = 0;
+        cozyAudio.playHug();
+        spawnParticles(pitchR - 8, 25 * TILE, 'star', 14);
+        showToast(`⚽ جوووول لخالد!! النتيجة: خالد ${soccer.scoreKhaled} - ${soccer.scoreReem} ريم 💙`);
+        cozyMP.send({ type: 'soccer', x: soccer.x, y: soccer.y, vx: 0, vy: 0, sk: soccer.scoreKhaled, sr: soccer.scoreReem });
+      } else {
+        soccer.x = pitchR; soccer.vx = -Math.abs(soccer.vx) * 0.7;
+      }
+    }
+
+    // Update Flying Snowballs in the Winter Balcony!
+    for (let i = snowballs.length - 1; i >= 0; i--) {
+      const sb = snowballs[i];
+      sb.x += sb.vx * dt;
+      sb.y += sb.vy * dt;
+      sb.life -= dt;
+      const target = sb.owner === 'him' ? reem : him;
+      if (Math.hypot(sb.x - target.x, sb.y - (target.y - 6)) < 11) {
+        spawnParticles(sb.x, sb.y, 'star', 8);
+        cozyAudio.playGiggle();
+        say(target, target.id === 'reem' ? 'آي! تلج ساقع يا خالد! 😂❄️' : 'حلوة الضربة دي يا ريم! 😂❄️', 3.2);
+        snowballs.splice(i, 1);
+        continue;
+      }
+      if (sb.life <= 0 || sb.y > 7.5 * TILE || sb.y < 10) snowballs.splice(i, 1);
+    }
+
+    // Show mobile Snowball button automatically when standing in the snowy balcony!
+    const meForSnow = (cozyMP.connected && cozyMP.role === 'guest') ? reem : (state.activePlayer === 'him' ? him : reem);
+    mobSnowBtn.classList.toggle('hidden', meForSnow.y > 7.5 * TILE);
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
@@ -1276,12 +1466,22 @@
 
     [him, reem, ...npcs].forEach(ent => {
       let sy = ent.y + 4;
-      if (state.sittingBalcony && (ent.id === 'him' || ent.id === 'reem')) sy = 68;
-      if (ent.onLap) sy = 76;
+      if (state.activityPose && (ent.id === 'him' || ent.id === 'reem')) sy = ent.y + 30;
+      if (ent.onLap) sy = ent.y + 38;
       drawables.push({
         sortY: sy,
         draw: () => Sprites.drawCharacter(ctx, ent, state.time)
       });
+    });
+
+    // Live Soccer Ball in the Matchday Pitch!
+    drawables.push({
+      sortY: soccer.y + 4,
+      draw: () => {
+        Sprites.px(ctx, soccer.x - 3, soccer.y - 3, 6, 6, '#ffffff');
+        Sprites.px(ctx, soccer.x - 2, soccer.y - 2, 2, 2, '#1d1f26');
+        Sprites.px(ctx, soccer.x + 1, soccer.y + 1, 2, 2, '#1d1f26');
+      }
     });
 
     drawables.sort((a, b) => a.sortY - b.sortY);
@@ -1291,6 +1491,12 @@
     ctx.fillStyle = 'rgba(235, 246, 255, 0.85)';
     for (const sf of gardenSnow) {
       ctx.fillRect(Math.floor(sf.x), Math.floor(sf.y), 1.5, 1.5);
+    }
+
+    // Flying Snowballs!
+    for (const sb of snowballs) {
+      Sprites.px(ctx, sb.x - 2, sb.y - 2, 5, 5, '#ffffff');
+      Sprites.px(ctx, sb.x - 1, sb.y - 1, 3, 3, '#d4ecff');
     }
 
     // 7. Tossed Fish Treats & Particles
@@ -1359,6 +1565,11 @@
         drawScreenBubble(ent.x, ent.y - 24, ent.bubble, ent.id === 'reem' || ent.id === 'cinema' ? '#f29ab8' : '#f5b963');
       }
     });
+
+    // Show live Soccer Scoreboard floating above the Matchday Pitch when nearby!
+    if (Math.hypot(cam.x - 39.5 * TILE, cam.y - 25 * TILE) < 130) {
+      drawScreenBubble(39.5 * TILE, 21.7 * TILE, `⚽ خالد ${soccer.scoreKhaled}  -  ${soccer.scoreReem} ريم`, '#68d483');
+    }
 
     // Show live quote bubble above the closest active diorama!
     if (activeNearQuotes.length > 0) {
