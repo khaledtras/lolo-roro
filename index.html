@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>بيت خالد وريم الصغير • Khaled & Reem's Cozy Pixel Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Main Pixel Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top Cozy HUD -->
+    <header class="hud-top">
+      <div class="hud-brand">
+        <span class="brand-heart">♥</span>
+        <div class="brand-text">
+          <div class="brand-title">بيت خالد وريم <span class="brand-en">• Khaled &amp; Reem</span></div>
+          <div id="roomLabel" class="room-label">غرفة المعيشة الدافئة • Cozy Living Room</div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btnScrapbook" class="hud-btn hud-btn-gold" title="Memory Scrapbook (M)">
+          <span class="btn-icon">📖</span>
+          <span>ذكرياتنا <b id="memoryCounter">0/21</b></span>
+        </button>
+        <button id="btnBalcony" class="hud-btn hud-btn-gold" title="اذهب للبلكونة مباشرة">
+          <span class="btn-icon">🌿</span>
+          <span>البلكونة</span>
+        </button>
+        <button id="btnLetter" class="hud-btn hud-btn-pink" title="Love Letter from Khaled (L)">
+          <span class="btn-icon">💌</span>
+          <span>جواب لريم</span>
+        </button>
+        <button id="btnPhoto" class="hud-btn hud-btn-pink" title="Our Photo (P)">
+          <span class="btn-icon">🖼️</span>
+          <span>صورتنا</span>
+        </button>
+        <button id="btnFollow" class="hud-btn active" title="Toggle Follow Mode (F)">
+          <span class="btn-icon">🤝</span>
+          <span id="followText">مع بعض: شغال</span>
+        </button>
+        <button id="btnHug" class="hud-btn hud-btn-pink" title="Hug (H)">
+          <span class="btn-icon">💕</span>
+          <span>حضن (H)</span>
+        </button>
+        <button id="btnSwitch" class="hud-btn" title="Switch Active Character (Tab)">
+          <span class="btn-icon">🔄</span>
+          <span id="activeCharText">التحكم: خالد</span>
+        </button>
+        <button id="btnSound" class="hud-btn" title="Toggle Cozy Music & SFX">
+          <span id="soundIcon" class="btn-icon">🔇</span>
+        </button>
+        <button id="btnHelp" class="hud-btn" title="Controls">
+          <span class="btn-icon">❓</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bottom Interactive Prompt -->
+    <div id="interactPrompt" class="interact-prompt hidden">
+      <span class="prompt-key">E / Enter</span>
+      <span id="interactText">تفاعل</span>
+    </div>
+
+    <!-- Mobile Touch D-Pad & Action Buttons (shown on touch/small screens) -->
+    <div id="mobileControls" class="mobile-controls">
+      <div class="dpad">
+        <button class="dpad-btn up" data-dir="up" aria-label="Up">▲</button>
+        <button class="dpad-btn left" data-dir="left" aria-label="Left">◀</button>
+        <button class="dpad-btn right" data-dir="right" aria-label="Right">▶</button>
+        <button class="dpad-btn down" data-dir="down" aria-label="Down">▼</button>
+      </div>
+      <div class="mobile-actions">
+        <button id="mobInteract" class="mob-action-btn mob-gold">✨ تفاعل</button>
+        <button id="mobHug" class="mob-action-btn mob-pink">💕 حضن</button>
+      </div>
+    </div>
+
+    <footer class="hud-bottom">
+      <div class="controls-pill">
+        <span class="ctrl-tag p1">خالد: <b>WASD</b> + <b>E</b></span>
+        <span class="ctrl-sep">•</span>
+        <span class="ctrl-tag p2">ريم: <b>الأسهم ↑↓←→</b> + <b>Enter</b></span>
+        <span class="ctrl-sep">•</span>
+        <span class="ctrl-tag"><b>H</b> حضن</span>
+        <span class="ctrl-sep">•</span>
+        <span class="ctrl-tag"><b>F</b> مع بعض</span>
+        <span class="ctrl-sep">•</span>
+        <span class="ctrl-tag"><b>Tab</b> تبديل</span>
+        <span class="ctrl-sep">•</span>
+        <span class="ctrl-tag">أو <b>اضغط بالماوس</b> على أي حاجة!</span>
+      </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- Welcome Modal -->
+    <div id="welcomeModal" class="modal-overlay">
+      <div class="modal-card welcome-card">
+        <div class="welcome-photo-wrap">
+          <img src="assets/our-photo.jpg" alt="Khaled, Reem, Taco & Cinema" class="welcome-photo" />
+          <div class="lantern-badge">✨ من خالد لريم حبيبتي ✨</div>
+        </div>
+        <h1 class="welcome-title">أهلاً بكِ في بيتنا الصغير يا ريم ♥</h1>
+        <p class="welcome-desc">
+          عملتلك عالمنا الدافي ده لينا إحنا الاتنين — فيه <b>خالد</b> و<b>ريم</b>،
+          وبنتنا الصغيرة <b>جودي (Judy)</b>، وقططنا <b>تاكو (Taco)</b> و<b>سينما (Cinema)</b>!
+          هتلاقي أوضة نومنا بلمسات <b>باتمان وهيلو كيتي</b>، وأوضة شغلنا المشتركة فيها <b>هندسة اتصالات وإلكترونيات</b> ليا و<b>هندسة عمارة ومسطرة T</b> ليكي،
+          وسينما منزلية، ومطبخ بركن قهوة، وبلكونة شتوية بالتلج، ومجسمات ومشاهد متحركة لكل الـ <b>٢١ ذكرى</b> اللي شوفناها سوا!
+        </p>
+        <div class="welcome-controls-grid">
+          <div class="wc-box p1-box">
+            <div class="wc-title">💙 خالد (لاعب ١)</div>
+            <div class="wc-keys">WASD للحركة • E للتفاعل</div>
+          </div>
+          <div class="wc-box p2-box">
+            <div class="wc-title">🩷 ريم (لاعب ٢)</div>
+            <div class="wc-keys">الأسهم ↑↓←→ للحركة • Enter للتفاعل</div>
+          </div>
+        </div>
+        <p class="welcome-tip">💡 قربوا من أي مشهد أو مجسم وهتلاقوه بيتحرك ويتكلم معاكم! واضغطوا بالماوس على أي حاجة عشان تروحولها.</p>
+        <button id="btnStart" class="btn-primary">ادخل بيت خالد وريم ✨</button>
+      </div>
+    </div>
+
+    <!-- Memory / Object Inspection Modal -->
+    <div id="memoryModal" class="modal-overlay hidden">
+      <div class="modal-card memory-card">
+        <button class="modal-close" data-close="memoryModal">✕</button>
+        <div class="memory-header">
+          <div id="memIcon" class="memory-icon-box">🎬</div>
+          <div class="memory-meta">
+            <div id="memBadge" class="memory-badge">ذكرى مشتركة</div>
+            <h2 id="memTitle" class="memory-title">Title</h2>
+            <div id="memDate" class="memory-date">2026</div>
+          </div>
+        </div>
+        <p id="memNote" class="memory-note"></p>
+        <div id="memExtra" class="memory-extra hidden"></div>
+        <div class="memory-footer">
+          <span id="memRoomHint" class="mem-room-tag"></span>
+          <button class="btn-secondary" data-close="memoryModal">حلو أوي ♥</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Romantic Love Letter Modal (From Khaled to Reem) -->
+    <div id="letterModal" class="modal-overlay hidden">
+      <div class="modal-card letter-card">
+        <button class="modal-close" data-close="letterModal">✕</button>
+        <div class="letter-paper">
+          <div class="letter-stamp">💌 من خالد إلى ريم</div>
+          <h2 class="letter-heading">يا أحلى حاجة في حياتي يا ريم ♥</h2>
+          <div class="letter-body">
+            <p>يمكن البيت ده دلوقتي مجرد عالم صغير من البيكسلز، بس كل تفصيلة فيه هي حلم حقيقي ونفسي أعيشه معاكي بجد.</p>
+            <p>أحلى أوقاتي دايماً هي اللي بنقضيها سوا — سواء وإحنا بنتفرج على باتمان وكونان والمينيونز، أو وإحنا بنضحك على فيلم كوميدي، أو بنتفرج على ماتش كورة، أو حتى وإحنا بنذاكر ونشتغل جنب بعض؛ أنا بدواير الاتصالات والإلكترونيات بتاعتي، وإنتي بمسطرة الـ T والماكيتات والعمارة بتاعتك اللي بتخلي كل مكان أحلى.</p>
+            <p>شكراً إنك معايا، وشكراً على كل ليلة وكل ضحكة وكل ذكرى جميلة بنبنيها سوا يوم ورا يوم. ربنا يجمعنا في بيتنا الحقيقي الدافي عن قريب، وتبقى جودي وتاكو وسينما ماليين علينا الدنيا فرحة ♥</p>
+          </div>
+          <div class="letter-sign">بحبك أوي يا ريم — خالد 🦇🩷</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Polaroid Photo Frame Modal -->
+    <div id="photoModal" class="modal-overlay hidden">
+      <div class="modal-card photo-modal-card">
+        <button class="modal-close" data-close="photoModal">✕</button>
+        <div class="polaroid-frame">
+          <img src="assets/our-photo.jpg" alt="Khaled, Reem, Taco & Cinema" />
+          <div class="polaroid-caption">
+            <div class="polaroid-main">خالد وريم وتاكو وسينما ♥</div>
+            <div class="polaroid-sub">أدفى ليلة شتوية في بيتنا الصغير • 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Memory Scrapbook Modal (All 21 Watchlist Items) -->
+    <div id="scrapbookModal" class="modal-overlay hidden">
+      <div class="modal-card scrapbook-card">
+        <button class="modal-close" data-close="scrapbookModal">✕</button>
+        <div class="scrapbook-header">
+          <h2>📖 ألبوم ذكريات خالد وريم في ٢٠٢٦</h2>
+          <p class="scrapbook-sub">كل الأفلام والمسلسلات والماتشات اللي شوفناها سوا — اضغطوا على أي ذكرى أو اكتشفوها في البيت! (<span id="scrapbookCount">0 / 21</span>)</p>
+        </div>
+        <div id="scrapbookList" class="scrapbook-list"></div>
+      </div>
+    </div>
+
+    <!-- Controls Help Modal -->
+    <div id="helpModal" class="modal-overlay hidden">
+      <div class="modal-card help-card">
+        <button class="modal-close" data-close="helpModal">✕</button>
+        <h2>🎮 طريقة اللعب في بيت خالد وريم</h2>
+        <ul class="help-list">
+          <li><b>WASD + E</b>: حركة وتفاعل لخالد.</li>
+          <li><b>الأسهم ↑↓←→ + Enter</b>: حركة وتفاعل لريم.</li>
+          <li><b>H (حضن)</b>: اضغط H عشان خالد وريم يحضنوا بعض وتطلع قلوب!</li>
+          <li><b>F (مع بعض)</b>: لو شغال، التاني بيمشي جنبك تلقائي عشان تقدروا تلفوا البيت سوا بسهولة.</li>
+          <li><b>Tab</b>: تبديل الشخصية الأساسية اللي الكاميرا بتركز عليها.</li>
+          <li><b>الماوس (Click)</b>: اضغط في أي مكان عشان تمشي ليه، أو اضغط على أي مجسم أو على تاكو وسينما وجودي للتفاعل!</li>
+          <li><b>M</b>: ألبوم الـ ٢١ ذكرى • <b>L</b>: جواب خالد لريم • <b>P</b>: صورتنا.</li>
+        </ul>
+        <button class="btn-primary" data-close="helpModal">تمام، يلا نلعب! ♥</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="sprites.js"></script>
+  <script src="world.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
