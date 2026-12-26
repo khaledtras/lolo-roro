@@ -223,15 +223,9 @@ const PROPS = [
     x: 6, y: 9, w: 4, h: 3,
     solid: true,
     interactable: true,
-    nearQuote: 'باتمان 🦇 × هيلو كيتي 🎀',
-    prompt: 'سرير خالد وريم (باتمان × هيلو كيتي) 🛏️',
-    card: {
-      icon: '🛏️',
-      badge: 'أوضة نومنا',
-      title: 'سرير باتمان × هيلو كيتي',
-      date: 'Khaled ♥ Reem',
-      note: 'نص السرير كحلي بلمسة باتمان لخالد، والنص التاني بينك بفيونكة هيلو كيتي لريم — أحلى ميكس في الدنيا!'
-    }
+    action: 'sit_bed',
+    nearQuote: '🛏️ ناموا واستريحوا سوا (باتمان × هيلو كيتي)',
+    prompt: 'ناموا سوا على السرير 🛏️💤'
   },
   {
     id: 'batman_figure_case',
@@ -345,15 +339,9 @@ const PROPS = [
     x: 18, y: 10, w: 4, h: 2,
     solid: true,
     interactable: true,
-    nearQuote: 'أحلى قعدة على الكنبة 🛋️♥',
-    prompt: 'كنبة صورتنا بالبطانية الكاروهات 🛋️',
-    card: {
-      icon: '🛋️',
-      badge: 'نفس جو صورتكم',
-      title: 'كنبة السهرات الدافية',
-      date: 'Khaled ♥ Reem + Taco & Cinema',
-      note: 'الكنبة الرمادي ببطانية التلج الكاروهات والمخدات الدافية — مكاننا المفضل مع تاكو وسينما!'
-    }
+    action: 'sit_sofa',
+    nearQuote: '🛋️ اقعدوا سوا على الكنبة زي صورتنا!',
+    prompt: 'اقعدوا واتحضنوا على كنبة صورتنا 🛋️♥'
   },
   {
     id: 'lantern_main',
@@ -483,15 +471,9 @@ const PROPS = [
     x: 1, y: 19, w: 3, h: 2,
     solid: true,
     interactable: true,
-    nearQuote: '☕ قهوة خالد وكاكاو ريم جاهزين!',
-    prompt: 'ركن القهوة والكاكاو ☕',
-    card: {
-      icon: '☕',
-      badge: 'ركن القهوة الدافي',
-      title: 'قهوة خالد وريم',
-      date: 'Cozy Coffee Bar',
-      note: 'ماكينة إسبريسو شغالة ومجين دافيين بيطلع منهم بخار — المج الكحلي لخالد والمج البينك لريم!'
-    }
+    action: 'make_coffee',
+    nearQuote: '☕ اعملوا قهوة وكاكاو وامشوا بيهم في البيت!',
+    prompt: 'اعملوا قهوة لخالد وكاكاو لريم ☕🩷'
   },
   {
     id: 'extreme_job_feast',
@@ -592,15 +574,9 @@ const PROPS = [
     x: 22, y: 23, w: 4, h: 2,
     solid: true,
     interactable: true,
-    nearQuote: '🍿 كراسي السينما لخالد وريم!',
-    prompt: 'كراسي السينما الفيلفت الحمراء 🎬',
-    card: {
-      icon: '🍿',
-      badge: 'VIP للثنائي',
-      title: 'كراسي السينما المنزلية',
-      date: 'Movie Night Every Night',
-      note: 'أحلى كرسيين في السينما — في النص بالظبط قدام الشاشة الكبيرة ومعاهم بوب كورن وسينما وتاكو قاعدين جنبنا!'
-    }
+    action: 'sit_cinema',
+    nearQuote: '🍿 اقعدوا اتفرجوا على فيلم سوا!',
+    prompt: 'اقعدوا في السينما وكلوا بوب كورن 🎬🍿'
   },
   {
     id: 'popcorn_machine',

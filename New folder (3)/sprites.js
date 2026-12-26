@@ -143,9 +143,21 @@ const Sprites = {
     } else if (rug.style === 'match') {
       this.px(ctx, x, y, w, h, '#2c5c3b');
       this.px(ctx, x + 2, y + 2, w - 4, h - 4, '#367048');
-      this.px(ctx, x + 3, y + 3, w - 6, 1, 'rgba(255,255,255,0.45)');
-      this.px(ctx, x + 3, y + h - 4, w - 6, 1, 'rgba(255,255,255,0.45)');
-      this.px(ctx, x + w / 2, y + 3, 1, h - 6, 'rgba(255,255,255,0.45)');
+      this.px(ctx, x + 3, y + 3, w - 6, 1, 'rgba(255,255,255,0.5)');
+      this.px(ctx, x + 3, y + h - 4, w - 6, 1, 'rgba(255,255,255,0.5)');
+      this.px(ctx, x + w / 2, y + 3, 1, h - 6, 'rgba(255,255,255,0.5)');
+      // Left & Right Mini Pixel Soccer Goals!
+      const gy = y + Math.floor(h / 2) - 14;
+      // Left Goal (Khaled's / Blue accent)
+      this.px(ctx, x, gy, 6, 28, 'rgba(255,255,255,0.22)');
+      this.px(ctx, x, gy, 6, 2, '#ffffff');
+      this.px(ctx, x, gy + 26, 6, 2, '#ffffff');
+      this.px(ctx, x, gy, 2, 28, '#7ca7e8');
+      // Right Goal (Reem's / Pink accent)
+      this.px(ctx, x + w - 6, gy, 6, 28, 'rgba(255,255,255,0.22)');
+      this.px(ctx, x + w - 6, gy, 6, 2, '#ffffff');
+      this.px(ctx, x + w - 6, gy + 26, 6, 2, '#ffffff');
+      this.px(ctx, x + w - 2, gy, 2, 28, '#f29ab8');
     }
   },
 
@@ -189,6 +201,12 @@ const Sprites = {
         this.px(ctx, ox + 10 + ex, oy + 6, 1, 2, '#1f1410');
         this.px(ctx, ox + 7 + ex, oy + 8, 2, 1, '#c97b63');
       }
+      // If holding a steaming coffee mug!
+      if (ent.holdingDrink) {
+        this.px(ctx, ox + 13, oy + 12, 4, 4, '#2f508c');
+        const st = Math.floor(time * 5) % 2;
+        this.px(ctx, ox + 14, oy + 9 - st, 1, 2, 'rgba(255,255,255,0.75)');
+      }
     } else if (ent.id === 'reem') {
       const ox = cx - 8;
       const oy = cy - 15 + bob;
@@ -218,6 +236,12 @@ const Sprites = {
         this.px(ctx, ox + 4 + ex, oy + 8, 1, 1, '#e8909c');
         this.px(ctx, ox + 11 + ex, oy + 8, 1, 1, '#e8909c');
         this.px(ctx, ox + 7 + ex, oy + 8, 2, 1, '#c96f7b');
+      }
+      // If holding a steaming hot cocoa mug!
+      if (ent.holdingDrink) {
+        this.px(ctx, ox + 13, oy + 12, 4, 4, '#e888aa');
+        const st = Math.floor(time * 5) % 2;
+        this.px(ctx, ox + 14, oy + 9 - st, 1, 2, 'rgba(255,255,255,0.75)');
       }
     } else if (ent.id === 'judy') {
       const ox = cx - 7;
