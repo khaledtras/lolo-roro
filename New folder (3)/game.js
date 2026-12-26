@@ -144,6 +144,7 @@
   }));
 
   const particles = [];
+  const activeTreats = []; // Thrown fish treats / yarn toys for Taco & Cinema!
   const cam = { x: him.x, y: him.y };
   const keys = new Set();
 
@@ -513,6 +514,34 @@
     spawnParticles((him.x + reem.x) / 2, him.y, 'heart', 10);
   });
 
+  document.getElementById('btnActivities').addEventListener('click', () => openModal('activitiesModal'));
+  document.getElementById('actOpenDraw').addEventListener('click', () => { closeModal('activitiesModal'); openModal('drawModal'); });
+  document.getElementById('actOpenWheel').addEventListener('click', () => { closeModal('activitiesModal'); openModal('wheelModal'); });
+  document.getElementById('actOpenQuiz').addEventListener('click', () => { closeModal('activitiesModal'); openModal('quizModal'); });
+  document.getElementById('actOpenWish').addEventListener('click', () => { closeModal('activitiesModal'); openModal('wishModal'); });
+  document.getElementById('actTossTreat').addEventListener('click', () => {
+    closeModal('activitiesModal');
+    const me = (cozyMP.connected && cozyMP.role === 'guest') ? reem : (state.activePlayer === 'him' ? him : reem);
+    const tx = me.x + (Math.random() - 0.5) * 42;
+    const ty = me.y + 18 + Math.random() * 16;
+    tossCatTreat(tx, ty, true);
+  });
+
+  function tossCatTreat(tx, ty, broadcast = false) {
+    activeTreats.push({ x: tx, y: ty, life: 12 });
+    cozyAudio.playChime();
+    spawnParticles(tx, ty, 'star', 6);
+    showToast('🐟 رميتوا لعبة وسمكة لتاكو وسينما! بصوا بيجروا عليها إزاي 🐾');
+    if (broadcast) cozyMP.send({ type: 'cat_treat', x: tx, y: ty });
+    npcs.forEach(n => {
+      if (n.isCat) {
+        n.sleeping = false;
+        n.waitTimer = 0;
+        say(n, n.id === 'taco' ? 'مياو! سمكة!! 🐟🐾' : 'مياو~ استناني يا تاكو! 🐟🩷', 3);
+      }
+    });
+  }
+
   document.getElementById('btnCoop').addEventListener('click', () => openModal('coopModal'));
   document.getElementById('btnScrapbook').addEventListener('click', () => openModal('scrapbookModal'));
   document.getElementById('btnBalcony').addEventListener('click', () => {
@@ -577,7 +606,7 @@
     }
     const key = e.key.toLowerCase();
     if (key === 'escape') {
-      ['memoryModal', 'letterModal', 'photoModal', 'scrapbookModal', 'helpModal', 'coopModal'].forEach(closeModal);
+      ['memoryModal', 'letterModal', 'photoModal', 'scrapbookModal', 'helpModal', 'coopModal', 'activitiesModal', 'drawModal', 'wheelModal', 'quizModal', 'wishModal'].forEach(closeModal);
       return;
     }
     if (state.modalOpen) return;
@@ -784,6 +813,8 @@
         if (!discovered.has(id)) { discovered.add(id); added++; }
       });
       if (added > 0) saveDiscovered();
+    } else if (window.CozyActivities) {
+      window.CozyActivities.onRemoteData(data);
     }
   };
 
@@ -851,11 +882,44 @@
   resize();
   updateMemoryCounter();
 
+  if (window.CozyActivities) {
+    window.CozyActivities.init({
+      openModal,
+      closeModal,
+      showToast,
+      sendMP: (payload) => cozyMP.send(payload),
+      spawnParticles,
+      tossTreat: tossCatTreat
+    });
+  }
+
   function updateNPCs(dt) {
     for (const npc of npcs) {
       if (npc.bubbleTimer > 0) {
         npc.bubbleTimer -= dt;
         if (npc.bubbleTimer <= 0) npc.bubble = null;
+      }
+
+      // Special: Taco & Cinema sprint excitedly after tossed fish treats!
+      if (activeTreats.length > 0 && npc.isCat && !state.sittingBalcony) {
+        const treat = activeTreats[0];
+        const dx = treat.x - npc.x;
+        const dy = treat.y - npc.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) {
+          activeTreats.shift();
+          cozyAudio.playMeow();
+          spawnParticles(treat.x, treat.y, 'heart', 9);
+          say(npc, npc.id === 'taco' ? 'يم يم! تاكو مبسوط أوي! 🐟♥' : 'يم يم! سينما بتحبكم! 🐟🩷', 3.5);
+          npc.waitTimer = 1.5;
+        } else {
+          const spd = 64;
+          npc.x += (dx / dist) * spd * dt;
+          npc.y += (dy / dist) * spd * dt;
+          npc.moving = true;
+          npc.dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
+        }
+        continue;
       }
 
       // Special: Taco & Cinema come sit & purr on Khaled & Reem's laps on the balcony!
@@ -1229,7 +1293,15 @@
       ctx.fillRect(Math.floor(sf.x), Math.floor(sf.y), 1.5, 1.5);
     }
 
-    // 7. Particles
+    // 7. Tossed Fish Treats & Particles
+    for (let i = activeTreats.length - 1; i >= 0; i--) {
+      const tr = activeTreats[i];
+      const bob = Math.round(Math.abs(Math.sin(state.time * 6)) * 2);
+      Sprites.px(ctx, tr.x - 4, tr.y - 2 - bob, 7, 4, '#66c7f4'); // cute pixel fish!
+      Sprites.px(ctx, tr.x + 3, tr.y - 3 - bob, 2, 6, '#48a4d4'); // fish tail
+      Sprites.px(ctx, tr.x - 2, tr.y - 1 - bob, 1, 1, '#1a1f2b'); // fish eye
+    }
+
     for (const pt of particles) {
       ctx.globalAlpha = Math.max(0, Math.min(1, pt.life / 0.8));
       if (pt.type === 'heart') {
