@@ -371,6 +371,17 @@
       return;
     }
 
+    if (prop.action === 'open_monopoly') {
+      cozyAudio.playChime();
+      openModal('monopolyModal');
+      if (window.MonopolyDeal) {
+        window.MonopolyDeal.render();
+        cozyMP.send({ type: 'md_open' });
+        window.MonopolyDeal.syncState();
+      }
+      return;
+    }
+
     if (prop.action === 'make_coffee') {
       const next = !him.holdingDrink;
       him.holdingDrink = next;
@@ -617,6 +628,15 @@
   });
 
   document.getElementById('btnActivities').addEventListener('click', () => openModal('activitiesModal'));
+  document.getElementById('actOpenMonopoly').addEventListener('click', () => {
+    closeModal('activitiesModal');
+    openModal('monopolyModal');
+    if (window.MonopolyDeal) {
+      window.MonopolyDeal.render();
+      cozyMP.send({ type: 'md_open' });
+      window.MonopolyDeal.syncState();
+    }
+  });
   document.getElementById('actOpenDraw').addEventListener('click', () => { closeModal('activitiesModal'); openModal('drawModal'); });
   document.getElementById('actOpenWheel').addEventListener('click', () => { closeModal('activitiesModal'); openModal('wheelModal'); });
   document.getElementById('actOpenQuiz').addEventListener('click', () => { closeModal('activitiesModal'); openModal('quizModal'); });
@@ -708,7 +728,7 @@
     }
     const key = e.key.toLowerCase();
     if (key === 'escape') {
-      ['memoryModal', 'letterModal', 'photoModal', 'scrapbookModal', 'helpModal', 'coopModal', 'activitiesModal', 'drawModal', 'wheelModal', 'quizModal', 'wishModal'].forEach(closeModal);
+      ['memoryModal', 'letterModal', 'photoModal', 'scrapbookModal', 'helpModal', 'coopModal', 'activitiesModal', 'drawModal', 'wheelModal', 'quizModal', 'wishModal', 'monopolyModal'].forEach(closeModal);
       return;
     }
     if (state.modalOpen) return;
@@ -930,6 +950,8 @@
         if (!discovered.has(id)) { discovered.add(id); added++; }
       });
       if (added > 0) saveDiscovered();
+    } else if (data.type && data.type.startsWith('md_') && window.MonopolyDeal) {
+      window.MonopolyDeal.onRemoteData(data);
     } else if (window.CozyActivities) {
       window.CozyActivities.onRemoteData(data);
     }
@@ -998,6 +1020,16 @@
   window.addEventListener('resize', resize);
   resize();
   updateMemoryCounter();
+
+  if (window.MonopolyDeal) {
+    window.MonopolyDeal.init({
+      openModal,
+      showToast,
+      sendMP: (payload) => cozyMP.send(payload),
+      isOnline: () => cozyMP.connected,
+      myRole: () => cozyMP.role
+    });
+  }
 
   if (window.CozyActivities) {
     window.CozyActivities.init({

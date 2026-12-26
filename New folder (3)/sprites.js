@@ -1044,6 +1044,29 @@ const Sprites = {
         break;
       }
 
+      case 'monopoly_table': {
+        // 3x2 (48x32) Cozy Wooden Monopoly Deal Card Table with Emerald Felt & Colorful Pixel Cards!
+        // Two wooden stools on left & right
+        this.px(ctx, x + 0, y + 11, 6, 10, '#6e4228');
+        this.px(ctx, x + w - 6, y + 11, 6, 10, '#6e4228');
+        // Wooden table frame
+        this.px(ctx, x + 6, y + 3, w - 12, h - 6, '#59331f');
+        this.px(ctx, x + 8, y + 5, w - 16, h - 10, '#276642'); // cozy emerald felt!
+        this.px(ctx, x + 9, y + 6, w - 18, h - 12, '#307a4f');
+        // Center Monopoly Deal deck & discard pile!
+        const shimmer = Math.floor(t * 3) % 2;
+        this.px(ctx, x + 16, y + 10, 6, 8, '#d93636'); // red deck back
+        this.px(ctx, x + 17, y + 11, 4, 2, '#ffe066');
+        this.px(ctx, x + 25, y + 10 - shimmer, 6, 8, '#fdf3e7'); // top played card!
+        this.px(ctx, x + 25, y + 10 - shimmer, 6, 2, '#22418c'); // dark blue property header
+        // Tiny colorful property cards fanned on top & bottom edges
+        this.px(ctx, x + 11, y + 19, 4, 5, '#e66c9e');
+        this.px(ctx, x + 16, y + 19, 4, 5, '#e6c229');
+        this.px(ctx, x + 21, y + 19, 4, 5, '#6ec4e8');
+        this.px(ctx, x + 32, y + 17, 5, 4, '#58a852'); // tiny money stack!
+        break;
+      }
+
       case 'balcony_radio': {
         // 2x1 Vintage Wooden Balcony Radio with glowing amber dial & floating musical notes!
         this.px(ctx, x + 4, y + 5, 24, 10, '#59331f'); // vintage wooden cabinet

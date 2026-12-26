@@ -256,6 +256,11 @@
         <h2 class="coop-title">🎮 أنشطة وألعاب لخالد وريم سوا ♥</h2>
         <p class="coop-sub">اختاروا نشاط تعملوه مع بعض دلوقتي (وكلها بتتزامن لايف لما تكونوا داخلين أونلاين!):</p>
         <div class="activities-grid">
+          <button id="actOpenMonopoly" class="activity-tile act-wide">
+            <span class="act-emoji">🃏</span>
+            <b>لعبة مونوبولي ديل (Monopoly Deal) كاملة!</b>
+            <small>ترابيزتنا البيكسلز — العبوا ١ ضد ١ أونلاين أو ضد الكمبيوتر (أول واحد يكمّل ٣ مجموعات يكسب!)</small>
+          </button>
           <button id="actOpenDraw" class="activity-tile">
             <span class="act-emoji">🎨</span>
             <b>لوحة الرسم المشتركة</b>
@@ -340,6 +345,33 @@
       </div>
     </div>
 
+    <!-- 5. Cozy Pixel Monopoly Deal Card Table Modal -->
+    <div id="monopolyModal" class="modal-overlay hidden">
+      <div class="modal-card md-modal-card">
+        <button class="modal-close" data-close="monopolyModal">✕</button>
+        <div class="md-header">
+          <div class="md-title-row">
+            <h2>🃏 ترابيزة مونوبولي ديل • Khaled × Reem</h2>
+            <div class="md-hdr-actions">
+              <button id="btnMdEndTurn" class="btn-primary md-top-btn">إنهاء الدور ⏭️</button>
+              <button id="btnMdNewGame" class="btn-secondary md-top-btn">ماتش جديد 🔄</button>
+            </div>
+          </div>
+          <div id="mdStatus" class="md-status">جاري تجهيز الكروت...</div>
+        </div>
+
+        <div id="mdOppBoard" class="md-board md-opp-board"></div>
+
+        <div id="mdPrompt" class="md-prompt hidden"></div>
+        <div id="mdLog" class="md-log"></div>
+
+        <div id="mdMyBoard" class="md-board md-my-board"></div>
+
+        <div class="md-hand-label">🃏 كروتك في الإيد (اضغط "العب" أو "بنك" — بحد أقصى ٣ كروت في الدور):</div>
+        <div id="mdHand" class="md-hand"></div>
+      </div>
+    </div>
+
     <!-- Controls Help Modal -->
     <div id="helpModal" class="modal-overlay hidden">
       <div class="modal-card help-card">
@@ -365,6 +397,7 @@
   <script src="world.js"></script>
   <script src="multiplayer.js"></script>
   <script src="activities.js"></script>
+  <script src="monopoly-deal.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

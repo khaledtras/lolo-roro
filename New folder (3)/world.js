@@ -368,6 +368,16 @@ const PROPS = [
     }
   },
   {
+    id: 'monopoly_table',
+    sprite: 'monopoly_table',
+    x: 26, y: 13, w: 3, h: 2,
+    solid: true,
+    interactable: true,
+    action: 'open_monopoly',
+    nearQuote: '🃏 ترابيزة مونوبولي ديل! يلا نلعب!',
+    prompt: 'العبوا مونوبولي ديل سوا 🃏💰'
+  },
+  {
     id: 'spirited_diorama',
     sprite: 'spirited_diorama',
     x: 28, y: 9, w: 3, h: 2,
