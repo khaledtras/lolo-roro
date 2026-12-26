@@ -25,6 +25,10 @@
       </div>
 
       <div class="hud-actions">
+        <button id="btnActivities" class="hud-btn hud-btn-gold" title="أنشطة وألعاب نلعبها سوا">
+          <span class="btn-icon">🎮</span>
+          <span>أنشطة سوا</span>
+        </button>
         <button id="btnCoop" class="hud-btn hud-btn-online" title="نخش سوا أونلاين (خالد وريم من جهازين)">
           <span class="btn-icon">🌐</span>
           <span id="coopBtnText">نخش سوا</span>
@@ -244,6 +248,97 @@
       </div>
     </div>
 
+    <!-- Activities Hub Modal -->
+    <div id="activitiesModal" class="modal-overlay hidden">
+      <div class="modal-card activities-card">
+        <button class="modal-close" data-close="activitiesModal">✕</button>
+        <h2 class="coop-title">🎮 أنشطة وألعاب لخالد وريم سوا ♥</h2>
+        <p class="coop-sub">اختاروا نشاط تعملوه مع بعض دلوقتي (وكلها بتتزامن لايف لما تكونوا داخلين أونلاين!):</p>
+        <div class="activities-grid">
+          <button id="actOpenDraw" class="activity-tile">
+            <span class="act-emoji">🎨</span>
+            <b>لوحة الرسم المشتركة</b>
+            <small>ارسموا بيكسلز سوا لايف واحفظوا الرسمة!</small>
+          </button>
+          <button id="actOpenWheel" class="activity-tile">
+            <span class="act-emoji">🎡</span>
+            <b>عجلة اختيار سهرة الليلة</b>
+            <small>لفوا العجلة تختارلكوا فيلم أو سهرة!</small>
+          </button>
+          <button id="actOpenQuiz" class="activity-tile">
+            <span class="act-emoji">❓</span>
+            <b>مسابقة ذكرياتنا الـ ٢١</b>
+            <small>اختبروا فاكرين أفلامنا وتفاصيل بيتنا قد إيه!</small>
+          </button>
+          <button id="actOpenWish" class="activity-tile">
+            <span class="act-emoji">🫙</span>
+            <b>برطمان أمنياتنا ورسايلنا</b>
+            <small>سيبوا أمنيات ورسايل حلوة لبعض!</small>
+          </button>
+          <button id="actTossTreat" class="activity-tile act-wide">
+            <span class="act-emoji">🐟</span>
+            <b>ارمي سمكة / لعبة لتاكو وسينما!</b>
+            <small>هتلاقي تاكو وسينما بيجروا عليها بحماس ويطلعوا قلوب 🐾</small>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. Shared Pixel Drawing Board Modal -->
+    <div id="drawModal" class="modal-overlay hidden">
+      <div class="modal-card draw-card">
+        <button class="modal-close" data-close="drawModal">✕</button>
+        <h2 class="coop-title">🎨 لوحة الرسم المشتركة (خالد × ريم)</h2>
+        <p class="coop-sub">ارسموا قلوب أو باتمان أو هيلو كيتي سوا — أي لون بترسمه بيظهر عند التاني لايف!</p>
+        <div id="drawPalette" class="draw-palette"></div>
+        <div class="draw-canvas-wrap">
+          <canvas id="drawCanvas"></canvas>
+        </div>
+        <div class="draw-actions">
+          <button id="btnDrawSave" class="btn-primary">🖼️ احفظ الرسمة</button>
+          <button id="btnDrawClear" class="btn-secondary">🗑️ مسح اللوحة</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Movie Night Wheel Modal -->
+    <div id="wheelModal" class="modal-overlay hidden">
+      <div class="modal-card wheel-card">
+        <button class="modal-close" data-close="wheelModal">✕</button>
+        <h2 class="coop-title">🎡 عجلة اختيار سهرة الليلة</h2>
+        <div class="wheel-wrap">
+          <canvas id="wheelCanvas" width="300" height="300"></canvas>
+        </div>
+        <div id="wheelResult" class="wheel-result">اضغط "لف العجلة" وشوف نصيب الليلة! 🍿</div>
+        <button id="btnSpinWheel" class="btn-primary">لف العجلة! 🎡</button>
+      </div>
+    </div>
+
+    <!-- 3. Memories Trivia Quiz Modal -->
+    <div id="quizModal" class="modal-overlay hidden">
+      <div class="modal-card quiz-card">
+        <button class="modal-close" data-close="quizModal">✕</button>
+        <h2 class="coop-title">❓ مسابقة ذكريات خالد وريم</h2>
+        <div id="quizProgress" class="quiz-progress">سؤال 1</div>
+        <div id="quizQuestion" class="quiz-question"></div>
+        <div id="quizOptions" class="quiz-options"></div>
+        <button id="btnQuizRestart" class="btn-primary hidden">العب تاني 🔄</button>
+      </div>
+    </div>
+
+    <!-- 4. Wishing Jar Modal -->
+    <div id="wishModal" class="modal-overlay hidden">
+      <div class="modal-card wish-card">
+        <button class="modal-close" data-close="wishModal">✕</button>
+        <h2 class="coop-title">🫙 برطمان أمنيات ورسايل خالد وريم</h2>
+        <form id="wishForm" class="wish-form">
+          <input id="wishInput" class="coop-input" type="text" maxlength="110" placeholder="اكتب أمنية أو رسالة حلوة تفضل في البرطمان..." />
+          <button type="submit" class="btn-primary">حطها في البرطمان ✨</button>
+        </form>
+        <div id="wishList" class="wish-list"></div>
+      </div>
+    </div>
+
     <!-- Controls Help Modal -->
     <div id="helpModal" class="modal-overlay hidden">
       <div class="modal-card help-card">
@@ -268,6 +363,7 @@
   <script src="sprites.js"></script>
   <script src="world.js"></script>
   <script src="multiplayer.js"></script>
+  <script src="activities.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
