@@ -321,6 +321,7 @@
       state.batSignalOn = !state.batSignalOn;
       cozyAudio.playChime();
       showToast(state.batSignalOn ? '🦇 البات سيجنال نورت في أوضة خالد وريم!' : '🌙 طفيت البات سيجنال');
+      cozyMP.send({ type: 'bat_signal', on: state.batSignalOn });
       return;
     }
 
@@ -330,14 +331,15 @@
       soundIcon.textContent = '🔊';
       spawnParticles(target.x, target.y, 'star', 8);
       showToast(stationName);
+      cozyMP.send({ type: 'radio', station: cozyAudio.radioStation });
       return;
     }
 
     if (prop.action === 'sit_balcony') {
       if (state.sittingBalcony) {
-        standUpFromBalcony();
+        standUpFromBalcony(true);
       } else {
-        sitOnBalcony();
+        sitOnBalcony(true);
       }
       return;
     }
@@ -353,6 +355,7 @@
       if (newlyFound > 0) {
         saveDiscovered();
         spawnParticles(target.x, target.y, 'star', 10);
+        cozyMP.send({ type: 'memories', ids: [...discovered] });
       }
     }
 
@@ -376,7 +379,7 @@
     }
   }
 
-  function sitOnBalcony() {
+  function sitOnBalcony(broadcast = false) {
     state.sittingBalcony = true;
     state.sitTimer = 0;
     state.clickTarget = null;
@@ -395,6 +398,7 @@
     say(reem, 'والجو يجنن! تاكو وسينما جايين يقعدوا على حجرنا 🐾🩷', 4.5);
     spawnParticles(21 * TILE, 2.8 * TILE, 'heart', 10);
     showToast('🍵 قاعدين في البلكونة بتشربوا يانسون — اتحركوا عشان تقوموا!');
+    if (broadcast) cozyMP.send({ type: 'sit_balcony' });
 
     // Call Taco & Cinema to come jump onto their laps!
     const taco = npcs.find(n => n.id === 'taco');
@@ -415,7 +419,7 @@
     }
   }
 
-  function standUpFromBalcony() {
+  function standUpFromBalcony(broadcast = false) {
     if (!state.sittingBalcony) return;
     state.sittingBalcony = false;
     him.x = 20.2 * TILE;
@@ -430,11 +434,12 @@
         n.waitTimer = 1.5;
       }
     });
+    if (broadcast) cozyMP.send({ type: 'stand_balcony' });
   }
 
-  function doHug() {
+  function doHug(broadcast = true) {
     const dist = Math.hypot(him.x - reem.x, him.y - reem.y);
-    if (dist > 34) {
+    if (dist > 34 && !cozyMP.connected) {
       const lead = state.activePlayer === 'him' ? him : reem;
       const other = lead === him ? reem : him;
       const targetX = lead.x + (other.x >= lead.x ? 14 : -14);
@@ -450,6 +455,7 @@
     say(him, 'بحبك أوي يا ريم ♥', 3.4);
     say(reem, 'وأنا كمان بحبك يا خالد ♥', 3.4);
     showToast('💕 أحلى حضن دافي بين خالد وريم!');
+    if (broadcast) cozyMP.send({ type: 'hug' });
   }
 
   function openModal(id) {
@@ -507,6 +513,7 @@
     spawnParticles((him.x + reem.x) / 2, him.y, 'heart', 10);
   });
 
+  document.getElementById('btnCoop').addEventListener('click', () => openModal('coopModal'));
   document.getElementById('btnScrapbook').addEventListener('click', () => openModal('scrapbookModal'));
   document.getElementById('btnBalcony').addEventListener('click', () => {
     if (state.sittingBalcony) standUpFromBalcony();
@@ -565,9 +572,12 @@
 
   // Keyboard Listeners
   window.addEventListener('keydown', (e) => {
+    if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'TEXTAREA')) {
+      return;
+    }
     const key = e.key.toLowerCase();
     if (key === 'escape') {
-      ['memoryModal', 'letterModal', 'photoModal', 'scrapbookModal', 'helpModal'].forEach(closeModal);
+      ['memoryModal', 'letterModal', 'photoModal', 'scrapbookModal', 'helpModal', 'coopModal'].forEach(closeModal);
       return;
     }
     if (state.modalOpen) return;
@@ -684,6 +694,151 @@
     state.clickTarget = { x: wx, y: wy };
     state.clickInteract = null;
   });
+
+  // === ONLINE CO-OP (PEERJS) WIRING ===
+  const btnCoop = document.getElementById('btnCoop');
+  const coopBtnText = document.getElementById('coopBtnText');
+  const coopStatusBox = document.getElementById('coopStatusBox');
+  const hostCodeArea = document.getElementById('hostCodeArea');
+  const roomCodeVal = document.getElementById('roomCodeVal');
+  const joinCodeInput = document.getElementById('joinCodeInput');
+  const liveChatBar = document.getElementById('liveChatBar');
+  const chatForm = document.getElementById('chatForm');
+  const chatInput = document.getElementById('chatInput');
+
+  const remoteTarget = { x: null, y: null, dir: 'down', moving: false };
+
+  cozyMP.onStatus = (status, msg) => {
+    coopStatusBox.innerHTML = `الحالة: <b>${msg}</b>`;
+    coopStatusBox.classList.toggle('ok', status === 'connected');
+
+    if (status === 'waiting') {
+      hostCodeArea.classList.remove('hidden');
+      roomCodeVal.textContent = cozyMP.roomCode;
+      showToast(`🌐 البيت مفتوح لريم! الكود: ${cozyMP.roomCode}`);
+    } else if (status === 'connected') {
+      btnCoop.classList.add('connected');
+      coopBtnText.textContent = 'متصلين ♥';
+      liveChatBar.classList.remove('hidden');
+      state.followMode = false;
+      btnFollow.classList.remove('active');
+      followText.textContent = 'أونلاين سوا ♥';
+      state.activePlayer = cozyMP.role === 'host' ? 'him' : 'reem';
+      activeCharText.textContent = state.activePlayer === 'him' ? 'التحكم: خالد' : 'التحكم: ريم';
+      closeModal('coopModal');
+      closeModal('welcomeModal');
+      cozyAudio.playHug();
+      showToast(`🌐 ${msg}`);
+      // Sync initial memories
+      cozyMP.send({ type: 'memories', ids: [...discovered] });
+    } else if (status === 'disconnected' || status === 'error') {
+      btnCoop.classList.remove('connected');
+      coopBtnText.textContent = 'نخش سوا';
+      liveChatBar.classList.add('hidden');
+      showToast(msg);
+    }
+  };
+
+  cozyMP.onData = (data) => {
+    if (data.type === 'pos') {
+      remoteTarget.x = data.x;
+      remoteTarget.y = data.y;
+      remoteTarget.dir = data.dir;
+      remoteTarget.moving = data.moving;
+    } else if (data.type === 'npcs' && cozyMP.role === 'guest') {
+      data.list.forEach(item => {
+        const npc = npcs.find(n => n.id === item.id);
+        if (npc) {
+          npc.x += (item.x - npc.x) * 0.45;
+          npc.y += (item.y - npc.y) * 0.45;
+          npc.dir = item.dir;
+          npc.moving = item.moving;
+          npc.sleeping = item.sleeping;
+          npc.onLap = item.onLap;
+        }
+      });
+    } else if (data.type === 'chat') {
+      const sender = cozyMP.role === 'host' ? reem : him;
+      say(sender, data.text, 4.5);
+      cozyAudio.playChime();
+      spawnParticles(sender.x, sender.y, 'heart', 4);
+    } else if (data.type === 'hug') {
+      doHug(false);
+    } else if (data.type === 'sit_balcony') {
+      sitOnBalcony(false);
+    } else if (data.type === 'stand_balcony') {
+      standUpFromBalcony(false);
+    } else if (data.type === 'radio') {
+      cozyAudio.enable();
+      cozyAudio.radioStation = data.station % cozyAudio.stations.length;
+      cozyAudio.stopMusic();
+      cozyAudio.startMusic();
+      state.radioPlaying = true;
+      soundIcon.textContent = '🔊';
+      showToast(cozyAudio.stations[cozyAudio.radioStation].name);
+    } else if (data.type === 'bat_signal') {
+      state.batSignalOn = data.on;
+    } else if (data.type === 'memories' && Array.isArray(data.ids)) {
+      let added = 0;
+      data.ids.forEach(id => {
+        if (!discovered.has(id)) { discovered.add(id); added++; }
+      });
+      if (added > 0) saveDiscovered();
+    }
+  };
+
+  document.getElementById('btnHostRoom').addEventListener('click', () => {
+    cozyMP.hostRoom();
+  });
+
+  document.getElementById('btnCopyInvite').addEventListener('click', () => {
+    const url = cozyMP.getInviteUrl();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('📋 تم نسخ اللينك! ابعته لريم على واتساب ♥');
+      }).catch(() => {
+        prompt('انسخ اللينك ده وابعته لريم:', url);
+      });
+    } else {
+      prompt('انسخ اللينك ده وابعته لريم:', url);
+    }
+  });
+
+  document.getElementById('btnJoinRoom').addEventListener('click', () => {
+    cozyMP.joinRoom(joinCodeInput.value);
+  });
+
+  function sendChatBubble(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const me = cozyMP.role === 'guest' ? reem : him;
+    say(me, clean, 4.5);
+    cozyMP.send({ type: 'chat', text: clean });
+    spawnParticles(me.x, me.y, 'heart', 3);
+  }
+
+  chatForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    sendChatBubble(chatInput.value);
+    chatInput.value = '';
+    chatInput.blur();
+  });
+
+  document.querySelectorAll('.emote-chip').forEach(btn => {
+    btn.addEventListener('click', () => sendChatBubble(btn.getAttribute('data-msg')));
+  });
+
+  // Auto-detect ?join=XXXX invite link for Reem!
+  const urlParams = new URLSearchParams(window.location.search);
+  const inviteCode = urlParams.get('join');
+  if (inviteCode) {
+    joinCodeInput.value = inviteCode;
+    const startBtn = document.getElementById('btnStart');
+    startBtn.textContent = 'ادخلي بيت خالد أونلاين 💕';
+    startBtn.addEventListener('click', () => {
+      cozyMP.joinRoom(inviteCode);
+    }, { once: true });
+  }
 
   function resize() {
     canvas.width = window.innerWidth;
@@ -806,9 +961,59 @@
 
       if (state.sittingBalcony) {
         state.sitTimer += dt;
-        // Occasional warm anise sipping hearts while sitting in the balcony!
         if (Math.random() < dt * 0.35) {
           spawnParticles(21 * TILE, 2.7 * TILE, 'heart', 1);
+        }
+      } else if (cozyMP.connected) {
+        // Online Co-op Mode: each player controls their own character with WASD, Arrows, D-pad, or Tap!
+        const me = cozyMP.role === 'host' ? him : reem;
+        const partner = cozyMP.role === 'host' ? reem : him;
+        let mx = p1x || p2x;
+        let my = p1y || p2y;
+
+        if (state.clickTarget) {
+          const arrived = state.clickInteract && state.clickInteract.kind === 'prop'
+            ? distToProp(me.x, me.y, state.clickInteract.obj) < 22
+            : Math.hypot(state.clickTarget.x - me.x, state.clickTarget.y - me.y) < 12;
+          if (arrived) {
+            const toInteract = state.clickInteract;
+            state.clickTarget = null;
+            state.clickInteract = null;
+            if (toInteract) triggerInteract(toInteract);
+          } else {
+            mx = state.clickTarget.x - me.x;
+            my = state.clickTarget.y - me.y;
+          }
+        }
+
+        if (mx !== 0 || my !== 0) moveEntity(me, mx, my, dt);
+        else me.moving = false;
+
+        // Smoothly interpolate partner from network
+        if (remoteTarget.x !== null) {
+          partner.x += (remoteTarget.x - partner.x) * Math.min(1, dt * 14);
+          partner.y += (remoteTarget.y - partner.y) * Math.min(1, dt * 14);
+          partner.dir = remoteTarget.dir;
+          partner.moving = remoteTarget.moving;
+        }
+
+        // Send my position & (if host) NPC positions
+        cozyMP.sendThrottled({
+          type: 'pos',
+          x: Math.round(me.x * 10) / 10,
+          y: Math.round(me.y * 10) / 10,
+          dir: me.dir,
+          moving: me.moving
+        }, 50);
+
+        if (cozyMP.role === 'host' && Math.floor(state.time * 10) % 2 === 0) {
+          cozyMP.send({
+            type: 'npcs',
+            list: npcs.map(n => ({
+              id: n.id, x: Math.round(n.x), y: Math.round(n.y),
+              dir: n.dir, moving: n.moving, sleeping: !!n.sleeping, onLap: !!n.onLap
+            }))
+          });
         }
       } else {
         if (state.clickTarget) {
@@ -869,7 +1074,9 @@
       }
     });
 
-    updateNPCs(dt);
+    if (!(cozyMP.connected && cozyMP.role === 'guest')) {
+      updateNPCs(dt);
+    }
 
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];

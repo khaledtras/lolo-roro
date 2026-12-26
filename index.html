@@ -25,6 +25,10 @@
       </div>
 
       <div class="hud-actions">
+        <button id="btnCoop" class="hud-btn hud-btn-online" title="نخش سوا أونلاين (خالد وريم من جهازين)">
+          <span class="btn-icon">🌐</span>
+          <span id="coopBtnText">نخش سوا</span>
+        </button>
         <button id="btnScrapbook" class="hud-btn hud-btn-gold" title="Memory Scrapbook (M)">
           <span class="btn-icon">📖</span>
           <span>ذكرياتنا <b id="memoryCounter">0/21</b></span>
@@ -66,6 +70,20 @@
     <div id="interactPrompt" class="interact-prompt hidden">
       <span class="prompt-key">E / Enter</span>
       <span id="interactText">تفاعل</span>
+    </div>
+
+    <!-- Live Online Chat Bar (shown when Khaled & Reem are connected online!) -->
+    <div id="liveChatBar" class="live-chat-bar hidden">
+      <div class="quick-emotes">
+        <button class="emote-chip" data-msg="بحبك أوي ♥">♥ بحبك</button>
+        <button class="emote-chip" data-msg="تعالى البلكونة نشرب يانسون 🍵">🍵 البلكونة</button>
+        <button class="emote-chip" data-msg="يلا فيلم في السينما 🎬">🎬 فيلم</button>
+        <button class="emote-chip" data-msg="بص تاكو وسينما! 🐾">🐾 القطط</button>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatInput" type="text" maxlength="60" placeholder="اكتب رسالة تظهر فوق شخصيتك..." autocomplete="off" />
+        <button type="submit" class="chat-send-btn">إرسال</button>
+      </form>
     </div>
 
     <!-- Mobile Touch D-Pad & Action Buttons (shown on touch/small screens) -->
@@ -194,6 +212,38 @@
       </div>
     </div>
 
+    <!-- Online Co-op Modal (Khaled & Reem Together from Two Devices!) -->
+    <div id="coopModal" class="modal-overlay hidden">
+      <div class="modal-card coop-card">
+        <button class="modal-close" data-close="coopModal">✕</button>
+        <h2 class="coop-title">🌐 نخش البيت سوا أونلاين ♥</h2>
+        <p class="coop-sub">خالد يفتح البيت من موبايله أو جهازه، وريم تدخل معاه من موبايلها وتتمشوا وتتكلموا وتحضنوا بعض لايف في نفس اللحظة!</p>
+
+        <div id="coopStatusBox" class="coop-status-box">
+          الحالة: <b>أوفلاين (وضع فردي)</b>
+        </div>
+
+        <div class="coop-grid">
+          <div class="coop-box p1-box">
+            <div class="coop-box-title">💙 أنا خالد (افتح البيت)</div>
+            <p class="coop-box-desc">افتح الغرفة وابعت اللينك أو الكود لريم على واتساب.</p>
+            <button id="btnHostRoom" class="btn-primary coop-btn">افتح البيت لريم ✨</button>
+            <div id="hostCodeArea" class="host-code-area hidden">
+              <div class="room-code-display">الكود: <b id="roomCodeVal">----</b></div>
+              <button id="btnCopyInvite" class="btn-secondary">📋 نسخ لينك الدعوة لريم</button>
+            </div>
+          </div>
+
+          <div class="coop-box p2-box">
+            <div class="coop-box-title">🩷 أنا ريم (ادخل مع خالد)</div>
+            <p class="coop-box-desc">اكتبي الكود اللي خالد بعتهولك (أو افتحي اللينك مباشرة!).</p>
+            <input id="joinCodeInput" class="coop-input" type="text" inputmode="numeric" maxlength="10" placeholder="كود الغرفة (مثلاً 4821)" />
+            <button id="btnJoinRoom" class="btn-secondary coop-btn">ادخلي بيت خالد 💕</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Controls Help Modal -->
     <div id="helpModal" class="modal-overlay hidden">
       <div class="modal-card help-card">
@@ -213,9 +263,11 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script src="audio.js"></script>
   <script src="sprites.js"></script>
   <script src="world.js"></script>
+  <script src="multiplayer.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
